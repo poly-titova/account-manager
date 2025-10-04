@@ -1,13 +1,25 @@
-<script setup>
+<script setup lang="ts">
+import { onMounted } from 'vue';
+import { useAccountsStore } from './stores/accounts';
 import AccountItem from './components/AccountItem.vue';
 import { Plus } from '@element-plus/icons-vue';
+
+const accountsStore = useAccountsStore();
+
+const addAccount = () => {
+  accountsStore.addAccount();
+};
+
+onMounted(() => {
+  accountsStore.revalidateAllAccounts();
+});
 </script>
 
 <template>
   <el-container class="common-layout">
     <el-header class="header">
       <h1>Учетные записи</h1>
-      <el-button type="primary" :icon="Plus">Добавить учетную запись</el-button>
+      <el-button type="primary" :icon="Plus" @click="addAccount">Добавить учетную запись</el-button>
     </el-header>
 
     <el-main class="main">
@@ -23,9 +35,11 @@ import { Plus } from '@element-plus/icons-vue';
         <el-col :span="2"></el-col>
       </el-row>
 
-      <div>
-        <AccountItem />
+      <div v-if="accountsStore.accounts.length > 0">
+        <AccountItem v-for="account in accountsStore.accounts" :key="account.id" :account="account"
+          @update-account="accountsStore.updateAccount" @delete-account="accountsStore.removeAccount" />
       </div>
+      <el-empty v-else description="Нет учетных записей"></el-empty>
     </el-main>
   </el-container>
 </template>
