@@ -1,11 +1,64 @@
-<script setup lang="ts"></script>
+<script setup>
+import AccountItem from './components/AccountItem.vue';
+import { Plus } from '@element-plus/icons-vue';
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <el-container class="common-layout">
+    <el-header class="header">
+      <h1>Учетные записи</h1>
+      <el-button type="primary" :icon="Plus">Добавить учетную запись</el-button>
+    </el-header>
+
+    <el-main class="main">
+      <el-alert type="info" :closable="false" show-icon class="hint-box">
+        Для указания нескольких меток для одной пары логин/пароль используйте разделитель `;`
+      </el-alert>
+
+      <el-row :gutter="10" class="list-headers">
+        <el-col :span="6"><strong>Метки</strong></el-col>
+        <el-col :span="4"><strong>Тип записи</strong></el-col>
+        <el-col :span="6"><strong>Логин</strong></el-col>
+        <el-col :span="6"><strong>Пароль</strong></el-col>
+        <el-col :span="2"></el-col>
+      </el-row>
+
+      <div>
+        <AccountItem />
+      </div>
+    </el-main>
+  </el-container>
 </template>
 
-<style scoped></style>
+<style scoped>
+.common-layout {
+  max-width: 1200px;
+  margin: 20px auto;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ebeef5;
+  padding: 15px 20px;
+}
+
+.main {
+  padding: 20px;
+}
+
+.hint-box {
+  margin-bottom: 20px;
+}
+
+.list-headers {
+  margin-bottom: 10px;
+  padding: 0 10px;
+  font-size: 0.9em;
+  color: #606266;
+}
+</style>

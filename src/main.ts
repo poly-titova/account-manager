@@ -1,9 +1,17 @@
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import App from './App.vue'
+import { createApp } from 'vue';
+import App from './App.vue';
+import { createPinia } from 'pinia';
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 
-const app = createApp(App)
+import ElementPlus from 'element-plus';
+import 'element-plus/dist/index.css';
 
-app.use(createPinia())
+const app = createApp(App);
 
-app.mount('#app')
+const pinia = createPinia();
+pinia.use(piniaPluginPersistedstate);
+
+app.use(pinia);
+app.use(ElementPlus);
+
+app.mount('#app');
