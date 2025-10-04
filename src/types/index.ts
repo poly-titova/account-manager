@@ -11,4 +11,10 @@ export interface Account {
   type: AccountType;
   login: string;
   password: string | null;
+  isValid: boolean;
+  errors: {
+    label?: boolean;
+    login?: boolean;
+    password?: boolean;
+  };
 }

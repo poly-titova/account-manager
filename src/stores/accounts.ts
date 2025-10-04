@@ -15,6 +15,31 @@ function parseLabels(labelString: string): LabelItem[] {
     .map(text => ({ text }));
 }
 
+function validateAccount(account: Partial<Account>): { isValid: boolean; errors: Account['errors'] } {
+  const errors: Account['errors'] = {};
+  let isValid = true;
+
+  if (!account.login || account.login.length === 0 || account.login.length > 100) {
+    errors.login = true;
+    isValid = false;
+  }
+
+  if (account.type === 'Локальная') {
+    if (!account.password || account.password.length === 0 || account.password.length > 100) {
+      errors.password = true;
+      isValid = false;
+    }
+  }
+
+  if (account.label && account.label.length > 50) {
+    errors.label = true;
+    isValid = false;
+  }
+
+  return { isValid, errors };
+}
+
+
 export const useAccountsStore = defineStore('accounts', {
   state: (): AccountsState => ({
     accounts: [],
@@ -28,6 +53,12 @@ export const useAccountsStore = defineStore('accounts', {
         type: 'Локальная',
         login: '',
         password: '',
+        isValid: false,
+        errors: {
+          login: true,
+          password: true,
+          label: false,
+        },
       };
       this.accounts.push(newAccount);
     },
@@ -35,9 +66,13 @@ export const useAccountsStore = defineStore('accounts', {
     updateAccount(updatedAccount: Account) {
       const index = this.accounts.findIndex(acc => acc.id === updatedAccount.id);
       if (index !== -1) {
+        const { isValid, errors } = validateAccount(updatedAccount);
+
         this.accounts[index] = {
           ...updatedAccount,
           labelsArray: parseLabels(updatedAccount.label),
+          isValid,
+          errors,
         };
       }
     },
@@ -48,9 +83,12 @@ export const useAccountsStore = defineStore('accounts', {
 
     revalidateAllAccounts() {
       this.accounts = this.accounts.map(account => {
+        const { isValid, errors } = validateAccount(account);
         return {
           ...account,
-          labelsArray: parseLabels(account.label)
+          labelsArray: parseLabels(account.label),
+          isValid,
+          errors,
         };
       });
     },

@@ -34,6 +34,7 @@ const togglePasswordVisibility = () => {
 const onFieldChange = (field: keyof Account) => {
   if (field === 'type' && internalAccount.value.type === 'LDAP') {
     internalAccount.value.password = null;
+    internalAccount.value.errors.password = false;
   } else if (field === 'type' && internalAccount.value.type === 'Локальная' && internalAccount.value.password === null) {
      internalAccount.value.password = '';
   }
@@ -45,12 +46,14 @@ const onFieldChange = (field: keyof Account) => {
 <template>
   <el-row :gutter="10" align="middle" class="account-item">
     <el-col :span="6">
-      <el-input
-        v-model="internalAccount.label"
-        placeholder="Метка (через ;)"
-        maxlength="50"
-        @blur="onFieldChange('label')"
-      />
+      <div style="padding: 1px;" :class="{ 'is-error': internalAccount.errors.login }">
+        <el-input
+          v-model="internalAccount.label"
+          placeholder="Метка (через ;)"
+          maxlength="50"
+          @blur="onFieldChange('label')"
+        />
+      </div>
     </el-col>
 
     <el-col :span="4">
@@ -65,27 +68,31 @@ const onFieldChange = (field: keyof Account) => {
     </el-col>
 
     <el-col :span="spanLogin">
-      <el-input
-        v-model="internalAccount.login"
-        placeholder="Логин"
-        maxlength="100"
-        @blur="onFieldChange('login')"
-      />
+      <div style="padding: 1px;" :class="{ 'is-error': internalAccount.errors.login }">
+        <el-input
+          v-model="internalAccount.login"
+          placeholder="Логин"
+          maxlength="100"
+          @blur="onFieldChange('login')"
+        />
+      </div>
     </el-col>
 
     <el-col :span="spanPassword">
-      <el-input
-        v-if="internalAccount.type === 'Локальная'"
-        v-model="internalAccount.password"
-        :type="passwordFieldType"
-        placeholder="Пароль"
-        maxlength="100"
-        @blur="onFieldChange('password')"
-      >
-        <template #append>
-          <el-button :icon="passwordVisibilityIcon" @click="togglePasswordVisibility" />
-        </template>
-      </el-input>
+      <div style="padding: 1px;" :class="{ 'is-error': internalAccount.errors.password }">
+        <el-input
+          v-if="internalAccount.type === 'Локальная'"
+          v-model="internalAccount.password"
+          :type="passwordFieldType"
+          placeholder="Пароль"
+          maxlength="100"
+          @blur="onFieldChange('password')"
+        >
+          <template #append>
+            <el-button :icon="passwordVisibilityIcon" @click="togglePasswordVisibility" />
+          </template>
+        </el-input>
+      </div>
     </el-col>
 
     <el-col :span="2">
@@ -99,6 +106,11 @@ const onFieldChange = (field: keyof Account) => {
   margin-bottom: 10px;
   border: 1px solid #dcdfe6;
   padding: 10px;
+  border-radius: 4px;
+}
+
+.is-error {
+  background-color: #f56c6c;
   border-radius: 4px;
 }
 </style>
